@@ -1,4 +1,6 @@
 require('dotenv').config({ path: '.env.local' });
+require('dotenv').config({ path: '.env.local' });
+
 const express = require('express');
 const { createServer } = require('http');
 const path = require('path');
@@ -14,7 +16,7 @@ app.use('/api/cleanup', require('./api/cleanup'));
 app.use('/api/feedback', require('./api/feedback'));
 app.use('/api/health', require('./api/health'));
 
-app.get('*', (req, res) => {
+app.get('/{*path}', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 

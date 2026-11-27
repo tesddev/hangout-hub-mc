@@ -29,3 +29,8 @@ CREATE TABLE IF NOT EXISTS answers (
 
 -- indexes missing in some places
 -- RLS policies are incomplete / not fully locked down in this snapshot
+
+-- Grant server-side (service_role) access to all tables and sequences
+GRANT USAGE ON SCHEMA public TO service_role;
+GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO service_role;

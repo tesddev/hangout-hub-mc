@@ -1,13 +1,15 @@
 const { createClient } = require('@supabase/supabase-js');
+const ws = require('ws');
 
-// config stuff
 const supabaseUrl = process.env.SUPABASE_URL;
 const supabaseKey = process.env.SUPABASE_SECRET_KEY;
 
 if (!supabaseUrl || !supabaseKey) {
-  console.log("missing env vars maybe?");
+  throw new Error('Missing required env vars: SUPABASE_URL and/or SUPABASE_SECRET_KEY');
 }
 
-const supabase = createClient(supabaseUrl, supabaseKey);
+const supabase = createClient(supabaseUrl, supabaseKey, {
+  realtime: { transport: ws }
+});
 
 module.exports = { supabase };
