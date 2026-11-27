@@ -3,10 +3,18 @@ let currentRoom = null;
 let currentPlayer = null;
 let pollInterval = null;
 
+function showError(msg) {
+  const el = document.getElementById('error-msg');
+  if (!el) return;
+  el.textContent = msg;
+  el.style.display = 'block';
+  setTimeout(() => { el.style.display = 'none'; }, 5000);
+}
+
 async function createRoom() {
   const game = document.getElementById('gameSelect').value || 'majority';
   const timer = document.getElementById('timerInput').value || 15;
-  
+
   const res = await fetch('/api/room', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -18,14 +26,14 @@ async function createRoom() {
     showRoomScreen(data.code);
     startPolling(data.code);
   } else {
-    alert('failed: ' + (data.error || 'unknown'));
+    showError('Failed to create room: ' + (data.error || 'unknown'));
   }
 }
 
 async function joinRoom() {
   const code = document.getElementById('codeInput').value;
   const nick = document.getElementById('nickInput').value;
-  if (!code || !nick) return alert('fill everything');
+  if (!code || !nick) return showError('Please fill in both room code and nickname');
 
   const res = await fetch('/api/room', {
     method: 'POST',
@@ -39,7 +47,7 @@ async function joinRoom() {
     showGameScreen();
     startPolling(code);
   } else {
-    alert(data.error || 'join failed');
+    showError(data.error || 'Join failed');
   }
 }
 
@@ -70,14 +78,19 @@ function updateUI(data) {
 }
 
 function showRoomScreen(code) {
-  document.getElementById('setup').style.display = 'none';
-  document.getElementById('room').style.display = 'block';
-  document.getElementById('roomCode').textContent = code;
+  const setup = document.getElementById('setup');
+  const room = document.getElementById('room');
+  const roomCode = document.getElementById('roomCode');
+  if (setup) setup.style.display = 'none';
+  if (room) room.style.display = 'block';
+  if (roomCode) roomCode.textContent = code;
 }
 
 function showGameScreen() {
-  document.getElementById('setup').style.display = 'none';
-  document.getElementById('game').style.display = 'block';
+  const setup = document.getElementById('setup');
+  const game = document.getElementById('game');
+  if (setup) setup.style.display = 'none';
+  if (game) game.style.display = 'block';
 }
 
 // scoring helpers (duplicated logic possible)

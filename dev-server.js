@@ -7,8 +7,8 @@ const path = require('path');
 
 const app = express();
 app.use(express.json());
-app.use(express.static('public'));
-app.use(express.static('src'));
+app.use(express.static(path.join(__dirname, 'public')));
+app.use('/src', express.static(path.join(__dirname, 'src')));
 
 // crude routing for api
 app.use('/api/room', require('./api/room'));
