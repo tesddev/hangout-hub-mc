@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hangout Hub</title>
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <div id="setup">
+    <h1>Hangout Hub</h1>
+    <select id="gameSelect">
+      <option value="majority">Majority Rules</option>
+      <option value="wordpool">Word Pool</option>
+    </select>
+    <input id="timerInput" type="number" value="15" min="10" max="60">
+    <button id="createBtn">Create Room</button>
+    <hr>
+    <input id="codeInput" placeholder="Room code">
+    <input id="nickInput" placeholder="Nickname">
+    <button id="joinBtn">Join</button>
+  </div>
+  <div id="room" style="display:none">
+    <h2>Room: <span id="roomCode"></span></h2>
+    <p>Share the code with players</p>
+  </div>
+  <div id="game" style="display:none">
+    <p>Score: <span id="score">0</span></p>
+    <!-- game UI would go here -->
+  </div>
+  <script src="/src/main.js"></script>
+</body>
+</html>
