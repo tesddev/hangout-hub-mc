@@ -85,6 +85,31 @@ button:active {
   background: #4f46e5;
 }
 
+button.secondary {
+  background: #334155;
+  margin-top: 16px;
+}
+
+button.secondary:hover {
+  background: #475569;
+}
+
+#playerList {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+}
+
+#playerList li {
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin: 6px 0;
+  display: flex;
+  justify-content: space-between;
+}
+
 hr {
   border: none;
   border-top: 1px solid #334155;

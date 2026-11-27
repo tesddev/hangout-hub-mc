@@ -2,6 +2,11 @@
 let currentRoom = null;
 let currentPlayer = null;
 let pollInterval = null;
+let isPolling = false;
+let pollErrors = 0;
+
+const POLL_INTERVAL_MS = 3000;
+const MAX_POLL_ERRORS = 3;
 
 function showError(msg) {
   const el = document.getElementById('error-msg');
@@ -51,21 +56,73 @@ async function joinRoom() {
   }
 }
 
+function stopPolling() {
+  if (pollInterval) {
+    clearInterval(pollInterval);
+    pollInterval = null;
+  }
+  isPolling = false;
+  pollErrors = 0;
+}
+
+function leaveRoom() {
+  stopPolling();
+  currentRoom = null;
+  currentPlayer = null;
+  const setup = document.getElementById('setup');
+  const room = document.getElementById('room');
+  const game = document.getElementById('game');
+  if (room) room.style.display = 'none';
+  if (game) game.style.display = 'none';
+  if (setup) setup.style.display = 'block';
+}
+
 function startPolling(code) {
-  if (pollInterval) clearInterval(pollInterval);
-  pollInterval = setInterval(async () => {
+  stopPolling();
+  const pollOnce = async () => {
+    if (isPolling || document.hidden) return;
+    isPolling = true;
     try {
-      const res = await fetch('/api/room?code=' + code);
+      const res = await fetch('/api/room?code=' + encodeURIComponent(code));
+      if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
+      pollErrors = 0;
+
+      if (!data || !data.id || (data.status && data.status !== 'open')) {
+        stopPolling();
+        return;
+      }
       updateUI(data);
     } catch (e) {
+      pollErrors++;
       console.log('poll error', e);
+      if (pollErrors >= MAX_POLL_ERRORS) {
+        stopPolling();
+        showError('Lost connection to room.');
+      }
+    } finally {
+      isPolling = false;
     }
-  }, 1200); // magic number
+  };
+  pollInterval = setInterval(pollOnce, POLL_INTERVAL_MS);
 }
 
 function updateUI(data) {
-  // lots of direct DOM manipulation
+  const playerListEl = document.getElementById('playerList');
+  if (playerListEl && Array.isArray(data.players)) {
+    playerListEl.replaceChildren(
+      ...data.players.map(p => {
+        const li = document.createElement('li');
+        const nameSpan = document.createElement('span');
+        nameSpan.textContent = p.nickname || '';
+        const scoreSpan = document.createElement('span');
+        scoreSpan.textContent = `${p.score || 0} pts`;
+        li.append(nameSpan, scoreSpan);
+        return li;
+      })
+    );
+  }
+
   const scoreEl = document.getElementById('score');
   if (scoreEl && data.players) {
     let myScore = 0;
@@ -74,7 +131,6 @@ function updateUI(data) {
     });
     scoreEl.textContent = myScore;
   }
-  // more updates would go here...
 }
 
 function showRoomScreen(code) {
@@ -115,3 +171,6 @@ function oldScoreCalc(ans) {
 
 document.getElementById('createBtn')?.addEventListener('click', createRoom);
 document.getElementById('joinBtn')?.addEventListener('click', joinRoom);
+document.getElementById('leaveRoomBtn')?.addEventListener('click', leaveRoom);
+document.getElementById('leaveGameBtn')?.addEventListener('click', leaveRoom);
+window.addEventListener('beforeunload', stopPolling);
